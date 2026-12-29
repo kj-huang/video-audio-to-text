@@ -11,7 +11,7 @@ Based on the approach described in this article:
 
 - Python 3.9+
 - An [OpenAI API key](https://platform.openai.com/api-keys)
-- [FFmpeg](https://ffmpeg.org/download.html) installed on your system (required by pydub for audio processing)
+- [FFmpeg](https://ffmpeg.org/download.html) installed and on your `PATH` (it reads the audio out of your audio and video files)
 
 ## Installation
 
@@ -58,13 +58,25 @@ All options:
 python index.py --help
 ```
 
+The transcript is saved as UTF-8 while it is being produced. If a request fails part-way through a long recording, the part transcribed so far stays in the output file.
+
 ## How It Works
 
-1. If the input is a video file, audio is extracted using moviepy
-2. The audio is split into chunks to stay within Whisper API limits (25MB per request)
+1. FFmpeg reads the first audio track of the input (audio or video) and converts it to 16 kHz mono WAV
+2. The audio is split into chunks to stay within Whisper API limits (25MB per request). The default is 5 minutes per chunk, about 10MB; `--chunk-size` accepts up to 786 seconds
 3. Each chunk is sent to OpenAI's Whisper API for transcription
 4. The transcript is written to an output file
 5. Optionally, the transcript is sent to ChatGPT for summarization
+
+Your audio and, with `--summarize`, the transcript are uploaded to OpenAI. The API key is only read from the `OPENAI_API_KEY` environment variable; never put it in the source or commit it.
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+pytest          # needs FFmpeg; no API key or network access required
+ruff check .
+```
 
 ## License
 

@@ -1,4 +1,2 @@
-openai>=1.0.0
-moviepy>=2.0.0
-pydub>=0.25.1
-tqdm>=4.66.0
+openai>=1.0.0,<4
+tqdm>=4.66.3
